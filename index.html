@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SamMika Kitchen | Order Online</title>
+<style>
+:root{--red:#b71920;--gold:#ffd34d;--ink:#202020;--cream:#fff8e9}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff7ec;color:var(--ink)}
+header{background:linear-gradient(130deg,#8e080e,#e52b1f);color:white;text-align:center;padding:28px 16px;border-bottom:6px solid var(--gold)}
+header h1{margin:0;font-size:clamp(30px,7vw,48px);font-weight:900;text-shadow:2px 3px #3a0000}
+header p{margin:8px 0 0;font-weight:bold;letter-spacing:1px}
+main{max-width:1000px;margin:22px auto;padding:0 14px 40px}
+.notice{background:#fff0c2;border:1px solid #f2c34b;padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:14px}
+h2{color:var(--red);border-bottom:2px solid var(--gold);padding-bottom:8px;margin:26px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.card{background:white;border:1px solid #ead9c7;border-radius:15px;padding:15px;box-shadow:0 3px 10px #0000000b}
+.card h3{margin:0 0 7px;color:#8e080e}.price{font-weight:bold;color:#a10d15;font-size:14px;line-height:1.65}
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px}.custom{margin-top:10px;font-size:13px}.custom label{display:block;margin:6px 0}.custom select{width:100%;margin-top:4px}.custom fieldset{border:1px solid #ead9c7;border-radius:8px;margin:8px 0;padding:7px}.custom legend{font-weight:bold;color:#8e080e}.custom .checks{display:flex;flex-wrap:wrap;gap:8px}.custom .checks label{margin:0}
+select,input{font:inherit;padding:9px;border:1px solid #cbb9a7;border-radius:8px;background:white;min-width:0}
+select{flex:1}.qty{width:62px}
+button{border:0;border-radius:9px;padding:10px 13px;background:#b71920;color:white;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.08)}.add{white-space:nowrap}
+.addons{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;margin-top:10px}
+.addons label{background:#fff6e9;padding:7px 9px;border-radius:8px}
+.cart{margin-top:28px;background:white;border:2px solid var(--gold);border-radius:16px;padding:16px}
+.cartrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;align-items:center}
+.cartrow small{display:block;color:#666;margin-top:3px}
+.remove{background:#666;padding:6px 9px;font-size:12px}
+.total{display:flex;justify-content:space-between;font-size:21px;font-weight:900;margin:16px 0}
+.customer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.customer input,.customer select{width:100%}
+.full{grid-column:1/-1}
+.checkout{width:100%;font-size:17px;background:#168344;padding:14px;margin-top:12px}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+@media(max-width:520px){.customer{grid-template-columns:1fr}.full{grid-column:auto}.cartrow{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SamMika Kitchen</h1>
+  <p>OLD SCHOOL BURGER · FRESH & DELICIOUS</p>
+  <p>ORDER ONLINE · 6 PM – 12 AM</p>
+</header>
+<main>
+  <div class="notice"><strong>Welcome!</strong> Choose your burger, select the type and quantity, then send your order through WhatsApp. This demo does not take online payment.</div>
+  <section><h2>🍔 Ayam 60g / Daging 60g</h2><div class="grid" id="meat"></div></section>
+  <section><h2>🌭 Hotdog Burger</h2><div class="grid" id="hotdog"></div></section>
+  <section><h2>🥚 Benjo</h2><div class="grid" id="benjo"></div></section>
+  <section><h2>🐟 Fish Burger</h2><div class="grid" id="fish"></div></section>
+  <section><h2>🥖 Oblong</h2><div class="grid" id="oblong"></div></section>
+  <section><h2>🐃 Buffalo Burger</h2><div class="grid" id="buffalo"></div></section>
+  <section class="cart">
+    <h2 style="margin-top:0">🛒 Your Order</h2>
+    <div id="cartItems">Your cart is empty.</div>
+    <div class="total"><span>Total</span><span id="total">RM0.00</span></div>
+    <div class="customer">
+      <input id="custName" placeholder="Customer name" required>
+      <input id="custPhone" placeholder="Phone number">
+      <input id="orderType" value="Pickup only" readonly aria-label="Order type">
+      <input id="carPlate" placeholder="Car plate number (for pickup)">
+      <input id="orderTime" placeholder="Preferred pickup time">
+      <input class="full" id="notes" placeholder="Notes / special requests (optional)">
+    </div>
+    <button class="checkout" onclick="sendOrder()">Send order via WhatsApp</button>
+    <p style="font-size:12px;color:#777">WhatsApp number must be added to the website before taking orders.</p>
+  </section>
+</main>
+<footer>SamMika Kitchen · Thank you for your order!</footer>
+<script>
+const addOnsByGroup = {
+ meat:[['Egg',1.5],['Cheese',1.5],['Korean Spicy Sauce',1.0]],
+ hotdog:[['Egg',1.5],['Cheese',1.5],['Korean Spicy Sauce',1.0]],
+ benjo:[['Egg',1.5],['Cheese',1.5],['Korean Spicy Sauce',1.0]],
+ fish:[['Cheese',1.5],['Egg',1.5],['Korean Spicy Sauce',1.0]],
+ oblong:[['Cheese',1.5],['Korean Spicy Sauce',1.0]],
+ buffalo:[]
+};
+const groups = [
+ {id:'meat',items:[['Ayam / Daging','Biasa',5],['Ayam / Daging','Special',6.5],['Ayam / Daging','Double',7.5],['Ayam / Daging','Double Special',9],['Ayam / Daging','Triple',10]]},
+ {id:'hotdog',items:[['Hotdog Burger','Biasa',3.5],['Hotdog Burger','Special',5],['Hotdog Burger','Double',6],['Hotdog Burger','Double Special',7.5]]},
+ {id:'benjo',items:[['Benjo','Biasa',3],['Benjo','Double',4.5]]},
+ {id:'fish',items:[['Fish Burger','Biasa',5],['Fish Burger','Special',6.5],['Fish Burger','Double Special',9]]},
+ {id:'oblong',items:[['Oblong Ayam','Biasa',8],['Oblong Ayam','Special',9.5],['Oblong Ayam','Double',15],['Oblong Ayam','Double Special',16.5],['Oblong Kambing','Biasa',9.5],['Oblong Kambing','Special',11],['Oblong Kambing','Double',15],['Oblong Kambing','Double Special',17]]},
+ {id:'buffalo',items:[['Buffalo Burger','Biasa',6],['Buffalo Burger','Special',7.5],['Buffalo Burger','Double',8],['Buffalo Burger','Double Special',9.5],['Buffalo Burger','Triple',10],['Buffalo Burger','Triple Special',11.5]]}
+];
+const cart=[];
+const money=n=>'RM'+n.toFixed(2);
+groups.forEach(g=>{
+ const root=document.getElementById(g.id);
+ g.items.forEach(([name,type,price])=>{
+  const card=document.createElement('div');card.className='card';
+  const addonOptions=(addOnsByGroup[g.id]||[]).map(([label,cost])=>`<label><input type="checkbox" class="addon" data-label="${label}" data-price="${cost}"> ${label} (+${money(cost)})</label>`).join('');
+  card.innerHTML=`<h3>${name}</h3><div class="price">${type} · ${money(price)}</div>
+  <div class="custom">
+    <label>Sauce<select class="sauce"><option>Chili Sauce</option><option>Mayonnaise</option><option>Black Pepper Sauce</option><option>No Sauce</option></select></label>
+    <fieldset><legend>Vegetables</legend><div class="checks">
+      <label><input type="checkbox" class="veg" value="Onion" checked> Onion</label>
+      <label><input type="checkbox" class="veg" value="Cucumber" checked> Cucumber</label>
+      <label><input type="checkbox" class="veg" value="Salad" checked> Salad</label>
+    </div><small>Untick any vegetables you don't want.</small></fieldset>
+    ${addonOptions?`<fieldset><legend>Add-ons</legend><div class="checks">${addonOptions}</div></fieldset>`:''}
+  </div>
+  <div class="controls"><input class="qty" type="number" min="1" value="1" aria-label="Quantity"><button class="add">Add</button></div>`;
+  card.querySelector('button').addEventListener('click',()=>{
+   const qty=Math.max(1,parseInt(card.querySelector('.qty').value)||1);
+   const sauce=card.querySelector('.sauce').value;
+   const vegetables=[...card.querySelectorAll('.veg:checked')].map(x=>x.value);
+   const addons=[...card.querySelectorAll('.addon:checked')].map(x=>({name:x.dataset.label,price:Number(x.dataset.price)}));
+   const unitPrice=price+addons.reduce((s,a)=>s+a.price,0);
+   cart.push({name,type,price:unitPrice,qty,sauce,vegetables,addons});renderCart();
+  });
+  root.appendChild(card);
+ });
+});
+function renderCart(){
+ const root=document.getElementById('cartItems');root.innerHTML='';
+ if(!cart.length){root.textContent='Your cart is empty.'}
+ cart.forEach((item,i)=>{
+  const row=document.createElement('div');row.className='cartrow';
+  const left=document.createElement('div');left.textContent=`${item.name} — ${item.type}`;
+  const small=document.createElement('small');
+  const addonText=item.addons.length?`; Add-ons: ${item.addons.map(a=>a.name).join(', ')}`:'';
+  small.textContent=`Qty: ${item.qty} × ${money(item.price)}; Sauce: ${item.sauce}; Vegetables: ${item.vegetables.length?item.vegetables.join(', '):'None'}${addonText}`;
+  left.appendChild(small);
+  const right=document.createElement('div');right.style.textAlign='right';right.textContent=money(item.qty*item.price);
+  const del=document.createElement('button');del.className='remove';del.textContent='Remove';del.onclick=()=>{cart.splice(i,1);renderCart()};
+  right.appendChild(document.createElement('br'));right.appendChild(del);row.append(left,right);root.appendChild(row);
+ });
+ document.getElementById('total').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+function togglePlateField(){
+ const isPickup=true;
+ const field=document.getElementById('carPlate');
+ field.style.display=isPickup?'block':'none';
+ field.required=isPickup;
+}
+togglePlateField();
+function sendOrder(){
+ if(!cart.length){alert('Please add an item to your cart first.');return}
+ const name=document.getElementById('custName').value.trim();
+ if(!name){alert('Please enter your name.');return}
+ const orderType='Pickup only';
+ const carPlate=document.getElementById('carPlate').value.trim();
+ if(orderType==='Pickup' && !carPlate){alert('Please enter your car plate number for pickup.');return}
+ const lines=cart.map(x=>`• ${x.name} (${x.type}) x${x.qty}\n  Sauce: ${x.sauce}\n  Vegetables: ${x.vegetables.length?x.vegetables.join(', '):'None'}\n  Add-ons: ${x.addons.length?x.addons.map(a=>a.name).join(', '):'None'}\n  Subtotal: ${money(x.price*x.qty)}`);
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ const msg=`SAMMIKA KITCHEN ORDER\nName: ${name}\nPhone: ${document.getElementById('custPhone').value}\nOrder type: ${orderType}\nCar plate: ${carPlate}\nPreferred pickup time: ${document.getElementById('orderTime').value}\n\n${lines.join('\n')}\n\nTOTAL: ${money(total)}\nNotes: ${document.getElementById('notes').value}`;
+ const whatsappNumber='60143126418'; // SamMika Kitchen WhatsApp number
+ if(!whatsappNumber){alert('The website is ready for testing. Add your WhatsApp number in the code before accepting orders.');return}
+ window.open('https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(msg),'_blank');
+}
+</script>
+</body>
+</html>
